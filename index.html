@@ -798,6 +798,28 @@ Check your Browserslist config to be sure that your targets are set up correctly
     const HYDRATED_WORDS = RAW_GRE_WORDS.map(hydrateGreWord);
 
     /**
+     * Seeded shuffle: the groups look random (not A-to-Z) but are identical on every
+     * visit, so saved progress and your saved place always point at the same words.
+     */
+    function seededShuffle(arr, seed) {
+      const a = [...arr];
+      let s = seed >>> 0;
+      const rnd = () => {
+        s = (s + 0x6D2B79F5) >>> 0;
+        let x = s;
+        x = Math.imul(x ^ (x >>> 15), x | 1);
+        x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
+        return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+      };
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(rnd() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    const GROUPED_WORDS = seededShuffle(HYDRATED_WORDS, 20260101);
+
+    /**
      * Partition the full corpus into 5 balanced, numbered editorial volumes.
      * Letter ranges and entry counts are computed dynamically from the data.
      */
@@ -809,8 +831,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
       { theme: 'Summit Vocabulary', accent: '✎', subtitle: 'Rich literary, philosophical, and culminating entries covering' }
     ];
     const VOLUME_ROMAN = ['I', 'II', 'III', 'IV', 'V'];
-    const VOLUME_SIZE = Math.floor(HYDRATED_WORDS.length / VOLUME_THEMES.length);
-    const VOLUME_EXTRA = HYDRATED_WORDS.length % VOLUME_THEMES.length;
+    const VOLUME_SIZE = Math.floor(GROUPED_WORDS.length / VOLUME_THEMES.length);
+    const VOLUME_EXTRA = GROUPED_WORDS.length % VOLUME_THEMES.length;
 
     const VOLUME_METADATA = (() => {
       const meta = [];
@@ -820,15 +842,11 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const start = cursor + 1;
         const end = cursor + size;
         cursor = end;
-        const firstLetter = HYDRATED_WORDS[start - 1].word.charAt(0).toUpperCase();
-        const lastLetter = HYDRATED_WORDS[end - 1].word.charAt(0).toUpperCase();
-        const letterRange = firstLetter === lastLetter ? firstLetter : `${firstLetter}–${lastLetter}`;
-        const entryLabel = `${String(start).padStart(4, '0')}–${String(end).padStart(4, '0')}`;
         meta.push({
           id: `list-${idx + 1}`,
           number: String(idx + 1).padStart(2, '0'),
-          title: `${t.theme} (${letterRange})`,
-          subtitle: `${t.subtitle} Entries ${entryLabel}.`,
+          title: t.theme,
+          subtitle: `${t.subtitle} a random mix of ${size} words from A to Z.`,
           marginNote: `Volume ${VOLUME_ROMAN[idx]} • ${size} Entries${t.accent ? ' ' + t.accent : ''}`,
           range: [start - 1, end]
         });
@@ -842,7 +860,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       title: meta.title,
       subtitle: meta.subtitle,
       marginNote: meta.marginNote,
-      words: HYDRATED_WORDS.slice(meta.range[0], meta.range[1])
+      words: GROUPED_WORDS.slice(meta.range[0], meta.range[1])
     }));
 
     /**
@@ -876,6 +894,47 @@ Check your Browserslist config to be sure that your targets are set up correctly
       { id: 'bento', num: '13', label: 'Bento Grid', swatch: '#6366F1' },
       { id: 'bauhaus', num: '14', label: 'Bauhaus', swatch: '#D92929' }
     ];
+
+    /**
+     * Remembers where you stopped (which volume and which word) so the next visit,
+     * or a browser refresh, resumes exactly there.
+     */
+    const POSITION_KEY = 'wordly_position_v1';
+    function loadPosition() {
+      try {
+        const p = JSON.parse(localStorage.getItem(POSITION_KEY));
+        if (p && typeof p === 'object') {
+          return {
+            view: p.view === 'list' ? 'list' : 'home',
+            listId: typeof p.listId === 'string' ? p.listId : null,
+            words: (p.words && typeof p.words === 'object') ? p.words : {}
+          };
+        }
+      } catch (e) {}
+      return { view: 'home', listId: null, words: {} };
+    }
+    let savedPosition = loadPosition();
+
+    function restoreCardIndex(listId) {
+      const list = VOCAB_LISTS.find(l => l.id === listId);
+      const wordId = savedPosition.words[listId];
+      if (!list || !wordId) return 0;
+      const idx = list.words.findIndex(w => w.id === wordId);
+      return idx < 0 ? 0 : idx;
+    }
+
+    function persistPosition() {
+      const inList = state.view === 'list' && state.activeListId;
+      savedPosition.view = inList ? 'list' : 'home';
+      if (inList) {
+        savedPosition.listId = state.activeListId;
+        if (state.mode === 'flashcards') {
+          const card = getActiveStudyCards()[state.cardIndex];
+          if (card) savedPosition.words[state.activeListId] = card.id;
+        }
+      }
+      try { localStorage.setItem(POSITION_KEY, JSON.stringify(savedPosition)); } catch (e) {}
+    }
 
     let state = {
       view: 'home',            // 'home' | 'list'
@@ -1007,6 +1066,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
       state.ledgerSearch = '';
       state.ledgerTone = 'All';
       state.ledgerLimit = 30;
+      // reopening a volume resumes at the word you left off on
+      if (state.view === 'list' && state.activeListId) {
+        state.cardIndex = restoreCardIndex(state.activeListId);
+      }
     }
 
     function navigateTo(view, listId = null) {
@@ -1030,9 +1093,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
     function handleInitialHash() {
       const hash = window.location.hash.replace('#', '');
       const matchedList = VOCAB_LISTS.find(l => l.id === hash);
+      const savedList = VOCAB_LISTS.find(l => l.id === savedPosition.listId);
       if (matchedList) {
         state.view = 'list';
         state.activeListId = matchedList.id;
+      } else if (!hash && savedPosition.view === 'list' && savedList) {
+        // fresh open with no link: go back to the volume you were last studying
+        state.view = 'list';
+        state.activeListId = savedList.id;
       } else {
         state.view = 'home';
         state.activeListId = null;
@@ -1634,16 +1702,16 @@ Check your Browserslist config to be sure that your targets are set up correctly
           </div>
         ` : `
           <!-- 3D Interactive Flashcard -->
-          <div class="perspective-1000 mb-6">
+          <div class="perspective-1000 mb-4 w-full max-w-[980px] mx-auto">
             <div
               onclick="flipFlashcard()"
               role="button"
               tabindex="0"
               aria-label="Flashcard for ${currentCard.word}. Click or press Space to flip."
-              class="relative w-full min-h-[380px] sm:min-h-[410px] transform-style-3d cursor-pointer ${state.isFlipped ? 'rotate-y-180' : ''}"
+              class="relative w-full min-h-[400px] sm:min-h-[420px] transform-style-3d cursor-pointer ${state.isFlipped ? 'rotate-y-180' : ''}"
             >
               <!-- FRONT OF FLASHCARD -->
-              <div class="ui-surface backface-hidden absolute inset-0 bg-white border-2 border-gray-200 hover:border-electric/60 rounded-3xl p-6 sm:p-10 shadow-sm flex flex-col justify-between transition-colors">
+              <div class="ui-surface backface-hidden absolute inset-0 bg-white border-2 border-gray-200 hover:border-electric/60 rounded-3xl px-5 py-4 sm:px-8 sm:py-5 shadow-sm flex flex-col justify-between transition-colors">
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-2">
                     <span class="text-xs font-mono uppercase tracking-widest text-gray-400">
@@ -1678,8 +1746,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 </div>
 
                 <!-- Center Word Display -->
-                <div class="text-center my-auto py-6">
-                  <h2 class="font-serif text-4xl sm:text-6xl font-semibold text-gray-900 tracking-tight mb-3">
+                <div class="text-center my-auto py-2">
+                  <h2 class="font-serif text-4xl sm:text-5xl font-semibold text-gray-900 tracking-tight mb-2">
                     ${currentCard.word}
                   </h2>
                   <p class="font-mono text-sm sm:text-base text-electric bg-electric-light inline-block px-3 py-1 rounded-full">
@@ -1696,12 +1764,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
               </div>
 
               <!-- BACK OF FLASHCARD -->
-              <div class="ui-surface backface-hidden rotate-y-180 absolute inset-0 bg-white border-2 border-electric rounded-3xl p-6 sm:p-9 shadow-md flex flex-col justify-between overflow-y-auto">
+              <div class="ui-surface backface-hidden rotate-y-180 absolute inset-0 bg-white border-2 border-electric rounded-3xl px-5 py-4 sm:px-8 sm:py-5 shadow-md flex flex-col justify-between overflow-y-auto">
                 <div>
                   <!-- Top Header on Back -->
-                  <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-gray-100">
+                  <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-3 border-b border-gray-100">
                     <div class="flex flex-wrap items-baseline gap-2.5">
-                      <h3 class="font-serif text-2xl sm:text-3xl font-semibold text-gray-900">${currentCard.word}</h3>
+                      <h3 class="font-serif text-xl sm:text-2xl font-semibold text-gray-900">${currentCard.word}</h3>
                       <span class="font-mono text-xs text-electric">${currentCard.ipa}</span>
                       <span class="text-[11px] font-medium px-2 py-0.5 rounded-full border ${getToneBadgeClasses(currentCard.tone)}">
                         ${currentCard.tone}
@@ -1721,23 +1789,23 @@ Check your Browserslist config to be sure that your targets are set up correctly
                   </div>
 
                   <!-- Bangla Meaning & Lexical Association -->
-                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
-                    <div class="bg-electric-light/60 border border-electric-border ui-btn p-3.5 sm:col-span-1">
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+                    <div class="bg-electric-light/60 border border-electric-border ui-btn p-2.5 sm:col-span-1">
                       <span class="block text-[11px] font-mono uppercase tracking-wider text-electric mb-1">Bangla Meaning</span>
-                      <p class="font-bangla text-xl font-semibold text-gray-900">
+                      <p class="font-bangla text-lg font-semibold text-gray-900">
                         ${currentCard.bangla}
                       </p>
                     </div>
                     <div class="sm:col-span-2 flex flex-col justify-center">
                       <span class="block text-[11px] font-mono uppercase tracking-wider text-gray-400 mb-1">Semantic Sense</span>
-                      <p class="text-gray-800 text-base leading-snug">
+                      <p class="text-gray-800 text-sm sm:text-base leading-snug">
                         ${currentCard.meaning}
                       </p>
                     </div>
                   </div>
 
                   <!-- Synonyms & Antonyms -->
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                     <div>
                       <span class="block text-[11px] font-mono uppercase tracking-wider text-gray-400 mb-1.5">Synonyms</span>
                       <div class="flex flex-wrap gap-1.5">
@@ -1753,16 +1821,16 @@ Check your Browserslist config to be sure that your targets are set up correctly
                   </div>
 
                   <!-- Editorial Example Sentence -->
-                  <div class="bg-paper-margin border-l-4 border-electric rounded-r-xl p-3.5">
+                  <div class="bg-paper-margin border-l-4 border-electric rounded-r-xl p-2.5">
                     <span class="block text-[11px] font-mono uppercase tracking-wider text-gray-400 mb-1">In Context</span>
-                    <p class="font-serif italic text-gray-800 text-base leading-relaxed">
+                    <p class="font-serif italic text-gray-800 text-sm sm:text-base leading-snug">
                       ${currentCard.example ? `“${currentCard.example}”` : '—'}
                     </p>
                     ${currentCard.notes ? `<p class="text-xs text-gray-500 leading-relaxed mt-2.5"><span class="font-mono uppercase tracking-wider text-gray-400">Note · </span>${currentCard.notes}</p>` : ''}
                   </div>
                 </div>
 
-                <div class="flex items-center justify-between text-xs text-gray-400 pt-3 mt-3 border-t border-gray-100">
+                <div class="flex items-center justify-between text-xs text-gray-400 pt-2 mt-2 border-t border-gray-100">
                   <span>Click anywhere to flip back</span>
                   <span class="font-mono text-electric">BACK</span>
                 </div>
@@ -1771,7 +1839,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           </div>
 
           <!-- Flashcard Controls Bar -->
-          <div class="flex items-center justify-between gap-4 mb-12">
+          <div class="flex items-center justify-between gap-4 mb-6 w-full max-w-[980px] mx-auto">
             <button
               onclick="prevFlashcard()"
               class="ui-btn ui-btn-surface flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 bg-white border border-gray-200 hover:border-electric text-gray-800 hover:text-electric font-medium text-sm shadow-xs transition-colors"
@@ -2064,6 +2132,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       } else {
         root.innerHTML = renderHomeView();
       }
+      persistPosition();
     }
 
     /**
@@ -2113,7 +2182,23 @@ Check your Browserslist config to be sure that your targets are set up correctly
       render();
     });
 
+    // Progress is stored per volume; regroup it so earlier checkmarks follow their words
+    (function migrateMastered() {
+      const all = new Set(Object.values(state.mastered).filter(Array.isArray).flat());
+      const next = {};
+      VOCAB_LISTS.forEach(l => {
+        const ids = l.words.filter(w => all.has(w.id)).map(w => w.id);
+        if (ids.length) next[l.id] = ids;
+      });
+      state.mastered = next;
+      saveMasteredToStorage();
+    })();
+
     handleInitialHash();
+    if (state.view === 'list' && state.activeListId) {
+      state.cardIndex = restoreCardIndex(state.activeListId);
+      try { window.history.replaceState(null, '', `#${state.activeListId}`); } catch (e) {}
+    }
     render();
   </script>
 
