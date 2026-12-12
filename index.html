@@ -136,23 +136,23 @@ Check your Browserslist config to be sure that your targets are set up correctly
        14 DESIGN SYSTEM THEMES (CSS CUSTOM PROPERTIES + STRUCTURAL OVERRIDES)
        ========================================================================== */
     :root, [data-theme="editorial"] {
-      --bg-page: #FFFFFF;
-      --bg-pattern: radial-gradient(#E5E7EB 1px, transparent 1px);
-      --bg-size: 24px 24px;
-      --bg-surface: #FFFFFF;
-      --bg-muted: #FAFAFC;
-      --text-primary: #111827;
-      --text-secondary: #4B5563;
-      --text-muted: #9CA3AF;
-      --accent: #0055FF;
-      --accent-hover: #0044CC;
-      --accent-soft: #EEF4FF;
+      --bg-page: #F3F6F5;
+      --bg-pattern: linear-gradient(180deg, #F7F9F8 0%, #EEF3F2 100%);
+      --bg-size: auto;
+      --bg-surface: #FDFEFE;
+      --bg-muted: #EEF3F2;
+      --text-primary: #2F3E46;
+      --text-secondary: #5B6B73;
+      --text-muted: #8B999F;
+      --accent: #4A807C;
+      --accent-hover: #3E6D69;
+      --accent-soft: #E4EFED;
       --accent-contrast: #FFFFFF;
-      --border-color: #E5E7EB;
+      --border-color: #DCE6E4;
       --border-width: 1px;
-      --radius-card: 1.5rem;
-      --radius-btn: 0.75rem;
-      --shadow-card: 0 1px 3px rgba(0,0,0,0.05);
+      --radius-card: 1.75rem;
+      --radius-btn: 0.9rem;
+      --shadow-card: 0 8px 28px rgba(58, 92, 90, 0.07);
       --font-sans: 'Inter', sans-serif;
       --font-serif: 'Newsreader', Georgia, serif;
       --font-mono: 'Space Mono', monospace;
@@ -577,7 +577,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
     .transform-style-3d {
       transform-style: preserve-3d;
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.85s cubic-bezier(0.4, 0.15, 0.2, 1);
     }
     .backface-hidden {
       backface-visibility: hidden;
@@ -594,11 +594,57 @@ Check your Browserslist config to be sure that your targets are set up correctly
       border-radius: 4px;
     }
 
+    /* ==========================================================================
+       SOFT · CALM · SMOOTH LAYER
+       ========================================================================== */
+    html { scroll-behavior: smooth; }
+    body { background-attachment: fixed; -webkit-font-smoothing: antialiased; }
+
+    /* Everything eases instead of snapping */
+    button, [role="button"], article, input, select, a, .ui-surface, .ui-btn {
+      transition: background-color .4s ease, color .4s ease, border-color .4s ease,
+                  box-shadow .5s ease, transform .5s cubic-bezier(.22,1,.36,1), opacity .4s ease;
+    }
+    button:active { transform: scale(.985); }
+    article.ui-surface:hover { transform: translateY(-3px); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+    /* Gentle fade when a view or a new card appears */
+    @keyframes softFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @keyframes softFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    #app-root.view-enter { animation: softFade .7s cubic-bezier(.22,1,.36,1) both; }
+    .perspective-1000 { animation: softFadeIn .45s ease both; }
+    #toast { transition: opacity .5s ease; }
+
+    /* Calm treatment for the default style (other 13 styles keep their own look) */
+    [data-theme="editorial"] header {
+      background: rgba(253,254,254,.72) !important;
+      -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+      border-color: var(--border-color) !important;
+    }
+    [data-theme="editorial"] footer { background: transparent !important; border-color: var(--border-color) !important; }
+    [data-theme="editorial"] .border-gray-200,
+    [data-theme="editorial"] .border-gray-100 { border-color: var(--border-color) !important; }
+    [data-theme="editorial"] .text-gray-900 { color: var(--text-primary) !important; }
+    [data-theme="editorial"] .text-gray-800,
+    [data-theme="editorial"] .text-gray-700 { color: #44545C !important; }
+    [data-theme="editorial"] .text-gray-600,
+    [data-theme="editorial"] .text-gray-500 { color: var(--text-secondary) !important; }
+    [data-theme="editorial"] .text-gray-400 { color: var(--text-muted) !important; }
+    [data-theme="editorial"] .bg-gray-50,
+    [data-theme="editorial"] .bg-gray-100 { background-color: var(--bg-muted) !important; }
+    [data-theme="editorial"] .bg-white { background-color: var(--bg-surface); }
+    [data-theme="editorial"] .shadow-md,
+    [data-theme="editorial"] .shadow-sm { box-shadow: 0 10px 30px rgba(58,92,90,.09); }
+    [data-theme="editorial"] .border-2 { border-width: 1.5px; }
+    [data-theme="editorial"] article.ui-surface:hover { box-shadow: 0 16px 40px rgba(58,92,90,.12) !important; }
+
     /* Respect OS Reduced Motion Preference */
     @media (prefers-reduced-motion: reduce) {
       .transform-style-3d {
         transition: none !important;
       }
+      #app-root.view-enter, .perspective-1000 { animation: none !important; }
       * {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
@@ -1088,6 +1134,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
       }
       window.scrollTo({ top: 0, behavior: 'auto' });
       render();
+      const root = document.getElementById('app-root');
+      if (root) { root.classList.remove('view-enter'); void root.offsetWidth; root.classList.add('view-enter'); }
     }
 
     function handleInitialHash() {
@@ -1336,7 +1384,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
     function flipFlashcard() {
       state.isFlipped = !state.isFlipped;
-      render();
+      const card = document.getElementById('flashcard-inner');
+      if (card) {
+        // toggle the class on the live element so the CSS transition can animate the turn
+        card.classList.toggle('rotate-y-180', state.isFlipped);
+      } else {
+        render();
+      }
     }
 
     function nextFlashcard() {
@@ -1704,6 +1758,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <!-- 3D Interactive Flashcard -->
           <div class="perspective-1000 mb-4 w-full max-w-[980px] mx-auto">
             <div
+              id="flashcard-inner"
               onclick="flipFlashcard()"
               role="button"
               tabindex="0"
