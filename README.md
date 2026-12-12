@@ -1,9 +1,6 @@
 # wordly
 
 A clean, editorial vocabulary hub. One homepage, five study lists. Pick a list, flip the cards, take the quiz — progress is saved in your browser.
-
-**Live site:** https://donquixote-doflaming.github.io/wordly/
-
 ---
 
 ## Lists
