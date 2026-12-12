@@ -24,11 +24,11 @@ body{min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--bo
 ::selection{background:var(--blue);color:#fff}
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:2px solid var(--blue);outline-offset:3px}
-.wrap{max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,48px) 56px}
+.wrap{max-width:none;margin:0 auto;padding:0 clamp(14px,1.6vw,24px) 56px}
 
 /* header */
 header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule);margin:0 0 8px}
-header .inner{max-width:1120px;margin:0 auto;padding:15px clamp(16px,4vw,48px);display:flex;justify-content:space-between;align-items:center;gap:16px}
+header .inner{max-width:none;margin:0 auto;padding:15px clamp(14px,1.6vw,24px);display:flex;justify-content:space-between;align-items:center;gap:16px}
 .logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:21px;letter-spacing:-.02em}
 .logo .mark{width:36px;height:22px;flex:none}
 nav{display:flex;gap:26px}
@@ -76,15 +76,6 @@ section{padding:48px 0 8px}
 .bar{height:4px;border-radius:2px;background:var(--rule);overflow:hidden}
 .bar i{display:block;height:100%;width:0;border-radius:2px;background:var(--blue);transition:width .5s ease}
 
-/* how it works */
-.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:44px;margin-top:44px}
-.feat .icon{height:56px;margin-bottom:18px}
-.feat .icon svg{height:56px;width:auto}
-.feat h3{font-family:var(--display);font-weight:800;font-size:26px;letter-spacing:-.015em;display:flex;align-items:baseline;gap:10px}
-.feat h3 i{font-style:normal;color:var(--blue)}
-.feat .brush{display:block;font-family:var(--brush);font-size:21px;color:var(--blue);margin:2px 0 12px;transform:rotate(-1.5deg)}
-.feat p{color:var(--soft);font-size:15px;line-height:1.65}
-
 /* footer */
 footer{border-top:1px solid var(--rule);margin-top:72px;padding-top:40px}
 .signoff{font-family:var(--display);font-weight:800;font-size:clamp(24px,3.2vw,34px);letter-spacing:-.02em}
@@ -102,24 +93,17 @@ footer{border-top:1px solid var(--rule);margin-top:72px;padding-top:40px}
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
 </style>
+<script src="themes.js"></script>
 </head>
 <body>
 <header>
   <div class="inner">
     <a class="logo" href="index.html"><svg class="mark" viewBox="0 0 44 26" aria-hidden="true"><path d="M3 15c3-9 7 5 11-2s7-8 11-1 7 7 11 0 5-3 5-3" fill="none" stroke="#0000ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>wordly</a>
-    <nav><a href="#shelf">the lists ↓</a><a href="#how">how it works →</a></nav>
+    <nav><a href="#shelf">the lists ↓</a></nav>
   </div>
 </header>
 
 <div class="wrap">
-  <section class="hero">
-    <p class="eyebrow">Vocabulary · Flashcards · Quizzes</p>
-    <h1>Powered by <span class="circ">words.</span><br>Sharpened by recall.<br>Built to <span class="und">stick.</span></h1>
-    <p class="lead">Five word lists, one clean routine. Flip the cards, take the quiz, watch the bar fill — your progress is saved right in your browser.</p>
-    <p class="links"><a href="#shelf">see the lists ↓</a><a href="gre-vocab.html">in a hurry? jump to gre →</a></p>
-  </section>
-
-  <svg class="squiggle" viewBox="0 0 1200 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34C120 10 240 52 380 32S620 8 760 28c52 8 76 22 88 10 9-9 2-22-11-19-11 3-12 19 2 21 14 2 22-8 27-16 8 8 22 24 52 18 52-10 152-22 282-2" fill="none" stroke="#0000ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
 
   <section id="shelf">
     <div class="sec-head">
@@ -165,49 +149,20 @@ footer{border-top:1px solid var(--rule);margin-top:72px;padding-top:40px}
         <span class="bar"><i></i></span>
       </a>
 
-      <a class="card" href="word-smart-i.html" data-key="ujs_ws_mastered" data-total="830">
+      <a class="card" href="word-smart-i.html" data-key="ujs_ws_mastered" data-total="833">
         <span class="tag">Word Smart · বাংলা</span>
         <h3>Word Smart I <i>→</i></h3>
         <span class="brush">bangla edition</span>
-        <p>Eight hundred thirty Word Smart words with Bangla meanings. Master a word, watch it leave the deck.</p>
+        <p>Eight hundred thirty-three Word Smart words with Bangla meanings. Master a word, watch it leave the deck.</p>
         <span class="pct"><b>0%</b><small>0 / 0 words</small></span>
         <span class="bar"><i></i></span>
       </a>
     </div>
   </section>
 
-  <section id="how">
-    <div class="sec-head">
-      <p class="eyebrow blue">How it works</p>
-      <h2>Flip it. Test it. Keep it.</h2>
-      <span class="brush">that's the whole routine</span>
-    </div>
-
-    <div class="trio">
-      <div class="feat">
-        <div class="icon"><svg viewBox="0 0 64 56" fill="none" stroke="#0000ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="8" width="34" height="42" rx="5"/><path d="M22 20c4-3 9-3 12 0M22 28c4-3 9-3 12 0"/><path d="M52 18c4 4 4 12 0 16m0 0l-4-3m4 3l3-5" stroke-dasharray="1 6"/></svg></div>
-        <h3>Flip <i>→</i></h3>
-        <span class="brush">look first</span>
-        <p>One card at a time: the word on the front, meaning, pronunciation, synonyms, antonyms, and an example on the back.</p>
-      </div>
-      <div class="feat">
-        <div class="icon"><svg viewBox="0 0 64 56" fill="none" stroke="#0000ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="10" width="48" height="36" rx="5"/><path d="M20 28l7 7 14-14"/><path d="M42 42l10 8"/></svg></div>
-        <h3>Test <i>→</i></h3>
-        <span class="brush">no cheating</span>
-        <p>Four quiz modes — synonym, antonym, Bangla, fill in the blank — so you find out what actually stuck.</p>
-      </div>
-      <div class="feat">
-        <div class="icon"><svg viewBox="0 0 64 56" fill="none" stroke="#0000ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 48h48"/><rect x="12" y="32" width="9" height="16" rx="2"/><rect x="28" y="22" width="9" height="26" rx="2"/><rect x="44" y="10" width="9" height="38" rx="2"/><path d="M12 20l14-8 12 6 14-10" stroke-dasharray="2 6"/></svg></div>
-        <h3>Track <i>→</i></h3>
-        <span class="brush">watch it shrink</span>
-        <p>Every mastered word is saved in your browser, so the deck shrinks as you go and the bar on each list fills up.</p>
-      </div>
-    </div>
-  </section>
-
   <footer>
     <p class="signoff">yours, wordly</p>
-    <p class="fdesc">For anyone building a bigger vocabulary: five lists, 4,786 words, and one routine. Open a deck and flip — the rest takes care of itself.</p>
+    <p class="fdesc">For anyone building a bigger vocabulary: five lists, 4,789 words, and one routine. Open a deck and flip — the rest takes care of itself.</p>
     <div class="fine">
       <span><b>Prepared by Rifat</b> · Revision data stays in this browser · No accounts, no tracking</span>
       <span class="brush">keep going.</span>

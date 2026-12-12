@@ -1,6 +1,9 @@
 # wordly
 
 A clean, editorial vocabulary hub. One homepage, five study lists. Pick a list, flip the cards, take the quiz — progress is saved in your browser.
+
+**Live site:** https://donquixote-doflaming.github.io/wordly/
+
 ---
 
 ## Lists
@@ -11,7 +14,7 @@ A clean, editorial vocabulary hub. One homepage, five study lists. Pick a list, 
 | Vocab 400 | `vocab-400.html` | 400 |
 | Vocab 520 | `vocab-520.html` | 520 |
 | A-Z Vocab | `vocab-a-z.html` | 1,925 |
-| Word Smart I (Bangla) | `word-smart-i.html` | 830 |
+| Word Smart I (Bangla) | `word-smart-i.html` | 833 |
 
 ## Features
 

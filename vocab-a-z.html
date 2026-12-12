@@ -28,7 +28,7 @@ button{font-family:inherit;color:inherit;background:none;border:none}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 
 /* ---------- header ---------- */
-header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;gap:16px;padding:15px clamp(16px,4vw,48px)}
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;gap:16px;padding:15px clamp(14px,1.6vw,24px)}
 .logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:21px;letter-spacing:-.02em}
 .logo .mark{width:36px;height:22px;flex:none}
 .logo span{color:var(--blue)}
@@ -38,7 +38,7 @@ nav{display:flex;gap:26px}
 .tab.on{color:var(--blue);border-bottom-color:var(--blue)}
 
 /* ---------- layout ---------- */
-main{max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,48px) 48px}
+main{max-width:none;margin:0 auto;padding:0 clamp(14px,1.6vw,24px) 48px}
 section{padding-top:34px}
 
 /* ---------- hero ---------- */
@@ -146,7 +146,7 @@ select:focus{border-bottom-color:var(--blue)}
 .fb.bad{color:var(--ink);background:var(--wash);border:1px solid var(--rule)}
 
 /* ---------- footer ---------- */
-footer{border-top:1px solid var(--rule);margin-top:40px;padding:20px clamp(16px,4vw,48px);text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase}
+footer{border-top:1px solid var(--rule);margin-top:40px;padding:20px clamp(14px,1.6vw,24px);text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase}
 
 /* ---------- responsive ---------- */
 @media (max-width:720px){
@@ -166,6 +166,7 @@ footer{border-top:1px solid var(--rule);margin-top:40px;padding:20px clamp(16px,
   *,*::before,*::after{transition-duration:.01ms!important;animation:none!important}
 }
 </style>
+<script src="themes.js"></script>
 </head>
 <body>
   <header>
